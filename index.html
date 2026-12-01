@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Siamese networks · Deep learning and transformer architecture</title>
+<meta name="description" content="A Siamese network is one encoder used twice. It is trained so that inputs that mean the same thing get embeddings close together, and different inputs get embeddings far apart.">
+<style>
+:root{--bg:#0b1020;--bg2:#11182e;--ink:#1a1f36;--muted:#5b6480;--line:#e5e8f0;--orange:#e8590c;--blue:#1c64d1;--green:#2b8a3e;--purple:#7048e8;--gold:#b08900;--pink:#c2255c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#f6f7fb;line-height:1.6}
+a{color:var(--blue)}
+code{font-family:Menlo,Consolas,monospace;font-size:.88em;background:#eef1f7;padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+pre{background:#0d1326;color:#dbe3ff;border-radius:12px;padding:18px 20px;overflow-x:auto;font-size:13.5px;line-height:1.55;margin:0}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+pre .c{color:#7f8db8}
+nav{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.92);backdrop-filter:blur(8px)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 24px}
+nav .brand{color:#fff;font-weight:700;text-decoration:none}
+nav ul{list-style:none;display:flex;gap:22px;margin:0;padding:0}
+nav ul a{color:#c9d1ea;text-decoration:none;font-size:14px}nav ul a:hover{color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+header.hero{background:radial-gradient(1200px 500px at 80% -10%,var(--glow,#2a3a7a) 0%,transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));color:#fff;padding:90px 0 110px}
+.eyebrow{display:inline-block;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#9fb3ff;border:1px solid #33427a;padding:4px 12px;border-radius:999px}
+.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.1;margin:20px 0 18px;max-width:900px}
+.hero p.lead{font-size:19px;color:#c9d1ea;max-width:780px;margin:0 0 34px}
+.btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 22px;border-radius:10px;font-weight:600;text-decoration:none}
+.btn.primary{background:#fff;color:var(--bg)}.btn.ghost{border:1px solid #44558f;color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px}
+.stat{background:rgba(255,255,255,.05);border:1px solid #26335f;border-radius:14px;padding:18px}
+.stat b{display:block;font-size:28px}.stat span{color:#a8b3d6;font-size:14px}
+section{padding:80px 0}
+section h2{font-size:34px;margin:0 0 10px}
+section p.sub{color:var(--muted);font-size:18px;margin:0 0 40px;max-width:780px}
+.diagram{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 20px 50px rgba(20,30,70,.08);margin-top:-70px;position:relative}
+.diagram img{width:100%;height:auto;display:block;border-radius:10px}
+.diagram .cap,.figcap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:14px;padding:12px 6px 2px}
+.grid{display:grid;gap:20px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px}
+.card h3{margin:0 0 8px;font-size:19px}.card p{margin:0;color:var(--muted)}
+.card p+p{margin-top:10px}
+.pill{display:inline-block;width:38px;height:6px;border-radius:6px;margin-bottom:14px}
+.step{font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.out{margin-top:12px;font-size:13.5px;color:var(--ink)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.flow span{background:#f1f3f9;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13.5px}
+.flow i{font-style:normal;color:var(--muted)}
+.white{background:#fff}
+.dark{background:linear-gradient(180deg,var(--bg2),var(--bg));color:#fff}
+.dark p.sub{color:#a8b3d6}
+.dark .card{background:rgba(255,255,255,.04);border-color:#26335f}
+.dark .card p{color:#b7c1e0}
+.dark code{background:#1b2547;color:#dbe3ff}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
+th{background:#f1f3f9;border-top:0;font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+td:first-child{font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.figure{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.figure img{width:100%;display:block;border-radius:8px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs a{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;font-size:14px}
+.tabs a:hover{border-color:var(--blue);color:var(--blue)}
+.phase{display:grid;grid-template-columns:1fr 1.5fr;gap:28px;align-items:start;padding:34px 0;border-top:1px solid var(--line)}
+.phase:first-of-type{border-top:0}
+.phase h3{font-size:26px;margin:4px 0 10px}
+.phase ul{margin:14px 0 0;padding-left:20px;color:var(--muted)}
+.phase li{margin:4px 0}
+.bar{height:10px;border-radius:6px;background:#e9ecf4;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;border-radius:6px}
+.check{list-style:none;padding:0;margin:14px 0 0}
+.check li{padding:8px 0 8px 30px;position:relative;border-top:1px dashed var(--line)}
+.check li:first-child{border-top:0}
+.check li::before{content:"✓";position:absolute;left:4px;top:8px;color:var(--green);font-weight:700}
+footer{background:var(--bg);color:#8f9bc2;padding:34px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+footer a{color:#c9d1ea}
+@media(max-width:900px){.g4,.g3,.g2,.stats,.two,.phase{grid-template-columns:1fr 1fr}nav ul{display:none}.phase{grid-template-columns:1fr}}
+@media(max-width:600px){.g4,.g3,.g2,.stats,.two{grid-template-columns:1fr}td:first-child{white-space:normal}}
+
+.series{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.series a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--ink)}
+.series a:hover{border-color:var(--blue);box-shadow:0 8px 24px rgba(20,30,70,.08)}
+.series a.on{border:2px solid var(--blue);background:#f3f7ff}
+.series b{display:block;font-size:15.5px;margin-bottom:4px}
+.series span{font-size:13.5px;color:var(--muted)}
+.series i{font-style:normal;font-size:12px;font-weight:700;color:var(--blue);letter-spacing:1px}
+.formula{font-family:Menlo,Consolas,monospace;font-size:17px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:0 0 20px;overflow-x:auto}
+.dark .formula{background:rgba(255,255,255,.05);border-color:#26335f;color:#fff}
+.figure + .figure{margin-top:24px}
+@media(max-width:900px){.series{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.series{grid-template-columns:1fr}}
+
+:root{--glow:#1f6b4a}</style>
+</head>
+<body>
+<nav><div class="wrap"><a class="brand" href="https://mortezakiadi.github.io/attention/">🧠 Transformer architecture, drawn out</a><ul><li><a href="#diagram">Diagram</a></li><li><a href="#learn">Explained</a></li><li><a href="#series">Series</a></li></ul></div></nav>
+<header class="hero"><div class="wrap">
+<span class="eyebrow">Part 6 of 8 · Similarity learning</span>
+<h1>Siamese networks</h1>
+<p class="lead">A Siamese network is one encoder used twice. It is trained so that inputs that mean the same thing get embeddings close together, and different inputs get embeddings far apart.</p>
+<div class="btns"><a class="btn primary" href="#learn">Read the guide</a><a class="btn ghost" href="https://mortezakiadi.github.io/attention/encoder-decoder/">← Encoder, decoder or both</a><a class="btn ghost" href="https://mortezakiadi.github.io/zero-shot-classification/">Zero-shot classification →</a></div>
+<div class="stats"><div class="stat"><b>1</b><span>set of shared weights</span></div><div class="stat"><b>2</b><span>inputs compared per training example</span></div><div class="stat"><b>m = 1</b><span>a common margin for contrastive loss</span></div><div class="stat"><b>65 h → 5 s</b><span>most-similar-pair search in 10,000 sentences, BERT vs SBERT</span></div></div>
+</div></header>
+<section id="diagram" style="padding-top:0"><div class="wrap">
+<div class="diagram"><a href="assets/siamese.svg" target="_blank" rel="noopener"><img src="assets/siamese.svg" alt="Siamese networks diagram"></a>
+<div class="cap"><span>Shared encoder, training pairs, contrastive loss with worked numbers.</span><span>Click the diagram to open it full size.</span></div></div>
+
+</div></section>
+<section id="learn" class=""><div class="wrap"><h2>How it trains</h2><p class="sub">Pairs of examples teach the encoder what “similar” means for your task.</p><div class="grid g3"><div class="card"><div class="pill" style="background:var(--green)"></div><h3>Positive pairs</h3><p>Two examples of the same thing, such as two photos of one person. The loss d² pulls them together.</p></div><div class="card"><div class="pill" style="background:var(--pink)"></div><h3>Negative pairs</h3><p>Examples of different things. The loss max(0, m − d)² pushes them apart until they are at least m away, then stops caring.</p></div><div class="card"><div class="pill" style="background:var(--orange)"></div><h3>Hard negatives</h3><p>Different things that look alike, such as two similar phone models. They teach the finest distinctions.</p></div></div></div></section><section id="code" class="white"><div class="wrap"><h2>Contrastive loss in code</h2><p class="sub">The same formulas as the diagram.</p><pre><code>import torch
+
+def contrastive_loss(a, b, same, margin=1.0):
+    d = torch.norm(a - b, dim=-1)                  # distance per pair
+    pos = d ** 2                                    # same == 1
+    neg = torch.clamp(margin - d, min=0) ** 2       # same == 0
+    return (same * pos + (1 - same) * neg).mean()</code></pre></div></section><section id="use" class="dark"><div class="wrap"><h2>Where Siamese networks are used</h2><p class="sub">Anywhere you need to compare two things rather than name one.</p><div class="grid g3"><div class="card"><div class="pill" style="background:var(--blue)"></div><h3>Verification</h3><p>Faces, signatures and fingerprints: is this the same person?</p></div><div class="card"><div class="pill" style="background:var(--purple)"></div><h3>Search and recommendations</h3><p>Find similar products, documents or questions by comparing embeddings.</p></div><div class="card"><div class="pill" style="background:var(--green)"></div><h3>Re-identification</h3><p>Match the same person or object across different cameras.</p></div><div class="card"><div class="pill" style="background:var(--gold)"></div><h3>Sentence embeddings</h3><p>Sentence-BERT fine-tunes BERT as a Siamese network so cosine similarity becomes meaningful.</p></div><div class="card"><div class="pill" style="background:var(--orange)"></div><h3>Classification on top</h3><p>Embed labelled examples and train a small classifier on the embeddings.</p></div><div class="card"><div class="pill" style="background:var(--pink)"></div><h3>Zero-shot</h3><p>Compare an input with label descriptions. See part 7.</p></div></div></div></section>
+<section id="series" class="white"><div class="wrap">
+<h2>The series: deep learning and transformer architecture</h2>
+<p class="sub">Eight short visual guides, from raw text to choosing how to adapt a model. Each one starts from a single diagram.</p>
+<div class="series"><a href="https://mortezakiadi.github.io/attention/tokenization/"><i>PART 1</i><b>Tokenization and embeddings</b><span>From text to token IDs to vectors</span></a><a href="https://mortezakiadi.github.io/attention/positional-encoding/"><i>PART 2</i><b>Positional encoding</b><span>How the model knows word order</span></a><a href="https://mortezakiadi.github.io/attention/"><i>PART 3</i><b>Self-attention</b><span>Queries, keys, values, the causal mask and multi-head attention</span></a><a href="https://mortezakiadi.github.io/attention/transformer-block/"><i>PART 4</i><b>The transformer block</b><span>Attention, feed-forward, residuals and layer norm</span></a><a href="https://mortezakiadi.github.io/attention/encoder-decoder/"><i>PART 5</i><b>Encoder, decoder or both</b><span>BERT, GPT and the original Transformer</span></a><a class="on" href="https://mortezakiadi.github.io/Siamese-Network/"><i>PART 6</i><b>Siamese networks</b><span>One encoder used twice, trained with contrastive loss</span></a><a href="https://mortezakiadi.github.io/zero-shot-classification/"><i>PART 7</i><b>Zero-shot classification</b><span>Classify into labels the model never trained on</span></a><a href="https://mortezakiadi.github.io/encoder-customization/"><i>PART 8</i><b>Encoder customization</b><span>Use as is, add a classifier, fine-tune, or go zero-shot</span></a></div></div></section>
+<footer><div class="wrap"><span>Deep learning and transformer architecture, drawn out</span><span><a href="https://github.com/mortezakiadi/Siamese-Network">GitHub repository</a> · <a href="https://mortezakiadi.github.io/aboutme/">About me</a></span></div></footer>
+</body>
+</html>
